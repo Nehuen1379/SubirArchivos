@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Subir archivo</title>
+</head>
+<body>
+<h2>Subir archivo</h2>
+<form id="uploadForm">
+    <input type="file" id="fileInput" name="file">
+    <button type="submit">Subir</button>
+</form>
+
+<div id="result" style="margin-top:20px; display:none;">
+    <p>Enlace para compartir:</p>
+    <input type="text" id="fileLink" readonly style="width: 100%;">
+    <p><a id="downloadLink" href="#" target="_blank">Abrir enlace</a></p>
+</div>
+
+<script>
+    document.getElementById("uploadForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const fileInput = document.getElementById("fileInput");
+      if (!fileInput.files.length) {
+        alert("Selecciona un archivo primero");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      try {
+        const response = await fetch("http://localhost:8080/api/files/upload", {
+          method: "POST",
+          body: formData
+        });
+
+        if (!response.ok) {
+          throw new Error("Error al subir archivo");
+        }
+
+        const fileUrl = await response.text();
+
+        // Mostrar el link
+        document.getElementById("result").style.display = "block";
+        document.getElementById("fileLink").value = fileUrl;
+        document.getElementById("downloadLink").href = fileUrl;
+
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
